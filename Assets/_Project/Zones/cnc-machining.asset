@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2d085560d404bbebc78940e21c06861, type: 3}
+  m_Name: cnc-machining
+  m_EditorClassIdentifier: 
+  _id: cnc-machining
+  _displayName: CNC Machining
+  _capacity: 24
+  _cameraPosition: {x: -11.129838, y: 19.673111, z: -16.660065}
+  _cameraRotation: {x: 0.3649717, y: 0.2778159, z: -0.115075134, w: 0.88111955}
+  _targetNames:
+  - CNC_01
+  - CNC_02
+  - CNC_03
+  - CNC_04
+  - CNC_05
+  - CNC_06
+  - CNC_07
+  - CNC_08
+  - PartsPallet_01
+  - PartsPallet_02
+  - PartsPallet_03
+  - PartsPallet_04
+  - PartsPallet_05
+  - PartsPallet_06
+  - PartsPallet_07
+  - PartsPallet_08

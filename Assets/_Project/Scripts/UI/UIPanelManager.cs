@@ -15,6 +15,7 @@ namespace DigitalTwin.UI
         [SerializeField] private FactoryDashboardPanel _interiorPanel;
         [SerializeField] private Button _liftRoofButton;
         [SerializeField] private Button _homeButton;
+        [SerializeField] private ZoneDashboardPanel _zonePanel;
         [SerializeField] private TMP_Text _transitionStatus;
 
         private const double RefreshIntervalSeconds = 0.25d;
@@ -48,6 +49,8 @@ namespace DigitalTwin.UI
             _viewController.Changed -= RefreshView;
             _liftRoofButton.onClick.RemoveListener(_viewController.RequestInterior);
             _homeButton.onClick.RemoveListener(_viewController.RequestHome);
+            if (_zonePanel)
+                _zonePanel.Close();
             _visiblePanel = null;
             _provider = null;
         }
@@ -80,7 +83,15 @@ namespace DigitalTwin.UI
             _interiorPanel.gameObject.SetActive(_visiblePanel == _interiorPanel);
             _liftRoofButton.interactable = !busy;
             _homeButton.interactable = !busy;
-            _transitionStatus.gameObject.SetActive(busy);
+            bool showZone = _zonePanel && state == ViewState.Zone && _viewController.CurrentZone != null;
+            if (_zonePanel)
+            {
+                if (showZone)
+                    _zonePanel.Present(_viewController.CurrentZone, _provider, _viewController, busy);
+                else
+                    _zonePanel.Close();
+            }
+            _transitionStatus.gameObject.SetActive(busy && !showZone);
 
             if (_visiblePanel != null)
                 RefreshReadings();

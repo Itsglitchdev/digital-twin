@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2d085560d404bbebc78940e21c06861, type: 3}
+  m_Name: storage-packing
+  m_EditorClassIdentifier: 
+  _id: storage-packing
+  _displayName: Storage & Packing
+  _capacity: 24
+  _cameraPosition: {x: 3.947607, y: 30.061634, z: -22.874918}
+  _cameraRotation: {x: 0.3649717, y: 0.2778159, z: -0.115075134, w: 0.88111955}
+  _targetNames:
+  - PackingTable_01
+  - PackingTable_02
+  - PackingTable_03
+  - PackingTable_04
+  - Packing_Pallet_01
+  - Packing_Pallet_02
+  - Packing_Pallet_03
+  - Packing_Pallet_04
+  - Packing_Pallet_05
+  - Packing_Pallet_06
+  - Rack_A1_01
+  - Rack_A1_02
+  - Rack_A1_03
+  - Rack_A1_04
+  - Rack_A1_05
+  - Rack_A1_06
+  - Rack_A2_01
+  - Rack_A2_02
+  - Rack_A2_03
+  - Rack_A2_04
+  - Rack_A2_05
+  - Rack_A2_06
+  - Rack_B1_01
+  - Rack_B1_02
+  - Rack_B1_03
+  - Rack_B1_04
+  - Rack_B1_05
+  - Rack_B1_06
+  - Rack_B2_01
+  - Rack_B2_02
+  - Rack_B2_03
+  - Rack_B2_04
+  - Rack_B2_05
+  - Rack_B2_06
+  - Rack_C1_01
+  - Rack_C1_02
+  - Rack_C1_03
+  - Rack_C1_04
+  - Rack_C1_05
+  - Rack_C1_06
+  - Rack_C2_01
+  - Rack_C2_02
+  - Rack_C2_03
+  - Rack_C2_04
+  - Rack_C2_05
+  - Rack_C2_06
+  - RollerConveyor_01
+  - RollerConveyor_02
+  - Staging_Pallet_01
+  - Staging_Pallet_02
+  - Staging_Pallet_03
+  - Staging_Pallet_04
+  - Staging_Pallet_05
+  - Staging_Pallet_06
+  - Staging_Pallet_07
+  - Staging_Pallet_08
+  - Staging_Pallet_09
+  - Staging_Pallet_10
+  - Staging_Pallet_11
+  - Staging_Pallet_12
+  - Staging_Pallet_13
+  - Staging_Pallet_14
+  - Staging_Pallet_15
+  - StretchWrapper_01
+  - StretchWrapper_02

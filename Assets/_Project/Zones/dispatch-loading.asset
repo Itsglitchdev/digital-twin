@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2d085560d404bbebc78940e21c06861, type: 3}
+  m_Name: dispatch-loading
+  m_EditorClassIdentifier: 
+  _id: dispatch-loading
+  _displayName: Dispatch & Loading
+  _capacity: 16
+  _cameraPosition: {x: -11.547062, y: 18.502203, z: -5.654383}
+  _cameraRotation: {x: 0.3649717, y: -0.2778159, z: 0.115075134, w: 0.88111955}
+  _targetNames:
+  - Box_Truck
+  - Dispatch_Pallet_01
+  - Dispatch_Pallet_02
+  - Dispatch_Pallet_03
+  - Dispatch_Pallet_04
+  - Dispatch_Pallet_05
+  - Dispatch_Pallet_06
+  - Dispatch_Pallet_07
+  - Dispatch_Pallet_08
+  - Dispatch_Pallet_09
+  - Dispatch_Pallet_10
+  - Dispatch_Pallet_11
+  - Dispatch_Pallet_12
+  - Dispatch_Pallet_13
+  - Dispatch_Pallet_14
+  - Dispatch_Pallet_15
+  - Dispatch_Pallet_16
+  - Dispatch_Pallet_17
+  - Dispatch_Pallet_18
+  - Dock_Leveller
+  - Dock_Pallet_01
+  - Dock_Pallet_02

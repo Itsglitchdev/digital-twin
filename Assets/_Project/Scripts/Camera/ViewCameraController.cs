@@ -17,7 +17,7 @@ namespace DigitalTwin.Camera
         }
 
         // Interpolates position and rotation using a smooth start and finish
-        public void Blend(Transform from, Transform to, float progress)
+        public void Blend(Pose from, Pose to, float progress)
         {
             float eased = Mathf.SmoothStep(0f, 1f, progress);
             _camera.transform.SetPositionAndRotation(
@@ -26,7 +26,7 @@ namespace DigitalTwin.Camera
         }
 
         // Places the camera exactly at the given marker
-        public void Snap(Transform pose)
+        public void Snap(Pose pose)
         {
             _camera.transform.SetPositionAndRotation(pose.position, pose.rotation);
         }

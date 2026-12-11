@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2d085560d404bbebc78940e21c06861, type: 3}
+  m_Name: office
+  m_EditorClassIdentifier: 
+  _id: office
+  _displayName: Office
+  _capacity: 16
+  _cameraPosition: {x: -29.969881, y: 15.787272, z: -21.574726}
+  _cameraRotation: {x: 0.3649717, y: 0.2778159, z: -0.115075134, w: 0.88111955}
+  _targetNames:
+  - Desk_01
+  - Desk_02
+  - Desk_03
+  - Desk_04
+  - Desk_05
+  - Desk_06
+  - Desk_07
+  - Desk_08
+  - Desk_09
+  - Desk_10
+  - FileCabinet_01
+  - FileCabinet_02
+  - FileCabinet_03
+  - FileCabinet_04
+  - MeetingTable_01
+  - Sofa_01

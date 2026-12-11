@@ -11,5 +11,10 @@ namespace DigitalTwin.Data
         {
             return _provider.GetSnapshot();
         }
+
+        public ZoneSnapshot GetZoneSnapshot(string zoneId, int capacity)
+        {
+            return _provider.GetZoneSnapshot(zoneId, capacity);
+        }
     }
 }

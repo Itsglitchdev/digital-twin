@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DigitalTwin.Camera;
 using DigitalTwin.Core;
+using DigitalTwin.Data;
 using UnityEngine;
 #if UNITY_EDITOR && ENABLE_INPUT_SYSTEM
 using UnityEngine.InputSystem;
@@ -38,8 +39,10 @@ namespace DigitalTwin.Views
 
         private readonly ViewStateMachine _states = new ViewStateMachine();
         private readonly Dictionary<ViewState, ViewSetup> _viewByState = new Dictionary<ViewState, ViewSetup>();
-        private ViewSetup _from;
-        private ViewSetup _to;
+        private (Pose Camera, bool RoofRaised) _from;
+        private (Pose Camera, bool RoofRaised) _to;
+        private (Pose Camera, bool RoofRaised) _stableView;
+        private ZoneDefinition _destinationZone;
         private float _progress;
         private bool _configured;
 
@@ -51,6 +54,7 @@ namespace DigitalTwin.Views
 
         public ViewState CurrentState => _states.CurrentState;
         public bool IsTransitioning => _states.IsTransitioning;
+        public ZoneDefinition CurrentZone { get; private set; }
 
         private void Awake()
         {
@@ -58,7 +62,8 @@ namespace DigitalTwin.Views
             if (!_configured)
                 return;
 
-            ApplyStableView(_viewByState[ViewState.Home]);
+            _stableView = ToPose(_viewByState[ViewState.Home]);
+            ApplyStableView(_stableView);
         }
 
         public void RequestHome()
@@ -73,9 +78,29 @@ namespace DigitalTwin.Views
 
         public void RequestView(ViewState target)
         {
-            if (!_configured || !isActiveAndEnabled || !_viewByState.TryGetValue(target, out ViewSetup destination))
+            if (target != ViewState.Zone && _viewByState.TryGetValue(target, out ViewSetup destination))
+                BeginTransition(target, ToPose(destination), null);
+        }
+
+        public void RequestZone(ZoneDefinition zone, Transform factory)
+        {
+            if (CurrentState != ViewState.Interior || IsTransitioning || zone == null || factory == null)
                 return;
 
+            Pose local = zone.CameraPose;
+            var world = new Pose(factory.TransformPoint(local.position), factory.rotation * local.rotation);
+            BeginTransition(ViewState.Zone, (world, true), zone);
+        }
+
+        private static (Pose Camera, bool RoofRaised) ToPose(ViewSetup setup)
+        {
+            return (new Pose(setup.CameraPose.position, setup.CameraPose.rotation), setup.RoofRaised);
+        }
+
+        private void BeginTransition(ViewState target, (Pose Camera, bool RoofRaised) destination, ZoneDefinition zone)
+        {
+            if (!_configured || !isActiveAndEnabled)
+                return;
             if (!_states.TryBeginTransition(target))
                 return;
 
@@ -83,8 +108,9 @@ namespace DigitalTwin.Views
             if (!_states.IsTransitioning)
                 return;
 
-            _from = _viewByState[_states.CurrentState];
+            _from = _stableView;
             _to = destination;
+            _destinationZone = zone;
             _progress = 0f;
             if (_from.RoofRaised != _to.RoofRaised)
             {
@@ -107,10 +133,13 @@ namespace DigitalTwin.Views
             if (_from.RoofRaised != _to.RoofRaised)
                 SampleRoof();
 
-            _viewCamera.Blend(_from.CameraPose, _to.CameraPose, _progress);
+            _viewCamera.Blend(_from.Camera, _to.Camera, _progress);
             if (_progress >= 1f)
             {
-                ApplyStableView(_to);
+                _stableView = _to;
+                CurrentZone = _destinationZone;
+                _destinationZone = null;
+                ApplyStableView(_stableView);
                 _states.CompleteTransition();
             }
         }
@@ -119,7 +148,8 @@ namespace DigitalTwin.Views
         {
             if (_states.IsTransitioning)
             {
-                ApplyStableView(_viewByState[_states.CurrentState]);
+                _destinationZone = null;
+                ApplyStableView(_stableView);
                 _states.CancelTransition();
             }
         }
@@ -162,10 +192,10 @@ namespace DigitalTwin.Views
             _roof.Sample(_to.RoofRaised ? _progress : 1f - _progress);
         }
 
-        private void ApplyStableView(ViewSetup view)
+        private void ApplyStableView((Pose Camera, bool RoofRaised) view)
         {
             _roof.Snap(view.RoofRaised);
-            _viewCamera.Snap(view.CameraPose);
+            _viewCamera.Snap(view.Camera);
             _interiorLights.SetLit(view.RoofRaised);
         }
 
