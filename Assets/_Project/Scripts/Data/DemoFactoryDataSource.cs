@@ -1,0 +1,15 @@
+using UnityEngine;
+
+namespace DigitalTwin.Data
+{
+    [DisallowMultipleComponent]
+    public sealed class DemoFactoryDataSource : MonoBehaviour, IFactoryDataProvider
+    {
+        private readonly DummyDataProvider _provider = new DummyDataProvider();
+
+        public FactorySnapshot GetSnapshot()
+        {
+            return _provider.GetSnapshot();
+        }
+    }
+}
