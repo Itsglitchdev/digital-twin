@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using DigitalTwin.Core;
+using DigitalTwin.Cctv;
 using DigitalTwin.Data;
+using DigitalTwin.UI;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
 
 namespace DigitalTwin.Views
 {
@@ -27,15 +27,15 @@ namespace DigitalTwin.Views
         [SerializeField] private Transform _factory;
         [SerializeField] private LayerMask _pickLayer;
         [SerializeField] private ZoneVisuals[] _zones;
+        [SerializeField] private CctvPointer _cctv;
 
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly Color Tint = new Color(0.2f, 0.85f, 1f);
 
-        private readonly List<RaycastResult> _uiHits = new List<RaycastResult>();
+        private readonly UiPointerBlocker _ui = new UiPointerBlocker();
         private readonly List<(Renderer Renderer, int Index, MaterialPropertyBlock Original)> _tinted =
             new List<(Renderer, int, MaterialPropertyBlock)>();
         private MaterialPropertyBlock _working;
-        private PointerEventData _pointerData;
         private ZoneDefinition _highlight;
 
         private void Awake()
@@ -70,30 +70,13 @@ namespace DigitalTwin.Views
 
         private ZoneDefinition Pick(Vector2 position)
         {
-            if (!_camera.pixelRect.Contains(position) || IsOverUi(position))
+            if (!_camera.pixelRect.Contains(position) || _ui.IsOverUi(position) ||
+                (_cctv && _cctv.IsOverIcon(position)))
                 return null;
 
             Ray ray = _camera.ScreenPointToRay(position);
             return Physics.Raycast(ray, out RaycastHit hit, _camera.farClipPlane, _pickLayer, QueryTriggerInteraction.Collide) &&
                 hit.collider.TryGetComponent(out ZoneSelectable target) && target.isActiveAndEnabled ? target.Zone : null;
-        }
-
-        private bool IsOverUi(Vector2 position)
-        {
-            var events = EventSystem.current;
-            if (events == null)
-                return false;
-
-            if (_pointerData == null)
-                _pointerData = new PointerEventData(events);
-            _pointerData.Reset();
-            _pointerData.position = position;
-            _uiHits.Clear();
-            events.RaycastAll(_pointerData, _uiHits);
-            foreach (RaycastResult hit in _uiHits)
-                if (hit.module is GraphicRaycaster)
-                    return true;
-            return false;
         }
 
         private void Highlight(ZoneDefinition zone)
