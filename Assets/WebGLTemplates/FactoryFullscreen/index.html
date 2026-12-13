@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #151e27; }
+    #unity-canvas { position: fixed; inset: 0; display: block; width: 100%; height: 100%; }
+    #load-status { position: fixed; top: 12px; right: 12px; max-width: calc(100% - 48px);
+      padding: 9px 12px; background: #202b35; color: #eef4f8; font: 15px system-ui, sans-serif; }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="0" aria-label="Factory digital twin"></canvas>
+  <div id="load-status" role="status">Loading factory…</div>
+  <script>
+    const canvas = document.getElementById("unity-canvas");
+    const status = document.getElementById("load-status");
+    const loader = document.createElement("script");
+    loader.src = "Build/{{{ LOADER_FILENAME }}}";
+    loader.onerror = () => { status.textContent = "The Unity loader could not be loaded."; };
+    loader.onload = () => {
+      createUnityInstance(canvas, {
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+        workerUrl: "Build/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+        // Unity resizes the render buffer with the CSS box, preserving the camera projection.
+        matchWebGLToCanvasSize: true
+      }, progress => {
+        status.textContent = "Loading factory… " + Math.round(progress * 100) + "%";
+      }).then(() => {
+        status.hidden = true;
+      }).catch(error => {
+        status.textContent = "Unable to start the factory: " + error;
+      });
+    };
+    document.body.appendChild(loader);
+  </script>
+</body>
+</html>
