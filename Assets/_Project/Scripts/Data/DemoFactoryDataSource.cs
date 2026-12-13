@@ -16,5 +16,10 @@ namespace DigitalTwin.Data
         {
             return _provider.GetZoneSnapshot(zoneId, capacity);
         }
+
+        public FactoryProductionSnapshot GetProductionSnapshot()
+        {
+            return _provider.GetProductionSnapshot();
+        }
     }
 }

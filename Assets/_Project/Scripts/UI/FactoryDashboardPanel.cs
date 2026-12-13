@@ -14,6 +14,13 @@ namespace DigitalTwin.UI
         [SerializeField] private TMP_Text _temperature;
         [SerializeField] private TMP_Text _humidity;
         [SerializeField] private TMP_Text _carbonDioxide;
+        [SerializeField] private FactoryProductionPanel _production;
+
+        public void RenderProduction(IFactoryDataProvider provider)
+        {
+            if (_production)
+                _production.Render(provider.GetProductionSnapshot());
+        }
 
         public bool IsConfigured =>
             _footfall != null && _occupancy != null && _occupancyStatus != null &&

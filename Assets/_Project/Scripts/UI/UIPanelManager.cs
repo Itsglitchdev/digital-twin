@@ -118,6 +118,7 @@ namespace DigitalTwin.UI
         private void RefreshReadings()
         {
             _visiblePanel.Render(_provider.GetSnapshot());
+            _visiblePanel.RenderProduction(_provider);
             _nextRefreshTime = Time.unscaledTimeAsDouble + RefreshIntervalSeconds;
         }
     }

@@ -21,6 +21,7 @@ namespace DigitalTwin.UI
         [SerializeField] private Button _back;
         [SerializeField] private Button _home;
         [SerializeField] private TMP_Text _transitionStatus;
+        [SerializeField] private ZoneProductionPanel _production;
 
         private static readonly Color Green = new Color32(93, 222, 182, 255);
         private static readonly Color Amber = new Color32(251, 191, 95, 255);
@@ -87,6 +88,8 @@ namespace DigitalTwin.UI
         {
             _nextRefresh = Time.unscaledTimeAsDouble + 0.25d;
             ZoneSnapshot snapshot = _provider.GetZoneSnapshot(_zone.Id, _zone.Capacity);
+            if (_production)
+                _production.Render(_provider.GetProductionSnapshot().GetZone(_zone.Id));
             int hour = DateTime.Now.Hour;
             if (ReferenceEquals(snapshot, _lastSnapshot) && hour == _lastHour)
                 return;

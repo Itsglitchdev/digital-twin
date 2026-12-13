@@ -12,10 +12,16 @@ namespace DigitalTwin.Data
 
         private readonly Stopwatch _clock = Stopwatch.StartNew();
         private readonly Random _random = new Random();
+        private readonly ProductionSimulation _production = new ProductionSimulation();
         private readonly Dictionary<string, (double NextUpdate, ZoneSnapshot Snapshot)> _zones =
             new Dictionary<string, (double, ZoneSnapshot)>(StringComparer.Ordinal);
         private double _nextUpdate = UpdateIntervalSeconds;
         private FactorySnapshot _snapshot = new FactorySnapshot(148, 42, Capacity, 24.6f, 52f, 640);
+
+        public FactoryProductionSnapshot GetProductionSnapshot()
+        {
+            return _production.GetSnapshot(_clock.Elapsed.TotalSeconds, DateTime.Today);
+        }
 
         public FactorySnapshot GetSnapshot()
         {
