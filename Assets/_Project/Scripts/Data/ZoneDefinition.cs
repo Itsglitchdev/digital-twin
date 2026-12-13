@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace DigitalTwin.Data
 {
+    // Defines a factory zone, its model targets, capacity, and camera pose.
     [CreateAssetMenu(menuName = "Digital Twin/Zone Definition")]
     public sealed class ZoneDefinition : ScriptableObject
     {

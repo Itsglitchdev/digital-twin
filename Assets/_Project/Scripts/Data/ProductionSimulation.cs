@@ -24,6 +24,7 @@ namespace DigitalTwin.Data
         private double _lastUpdate;
         private DateTime _day;
 
+        // Returns a production snapshot for the elapsed time and calendar day.
         public FactoryProductionSnapshot GetSnapshot(double elapsed, DateTime day)
         {
             if (_latest != null && _day == day && elapsed - _lastUpdate < UpdateSeconds)
@@ -106,6 +107,7 @@ namespace DigitalTwin.Data
             public float Vibration;
             public float Power;
 
+            /// <summary>Initializes the simulation state and rate history for a zone.</summary>
             public Zone(string id, string name, MachineStatusCounts machines, float nominalRate, float rate,
                 int pieces, float temperature, float vibration, float power)
             {

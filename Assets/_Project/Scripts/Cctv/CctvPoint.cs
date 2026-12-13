@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 namespace DigitalTwin.Cctv
 {
+    // Creates and positions the world-space icon for a CCTV viewpoint.
     [DisallowMultipleComponent]
     public sealed class CctvPoint : MonoBehaviour
     {

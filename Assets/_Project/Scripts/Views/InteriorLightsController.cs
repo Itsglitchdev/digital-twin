@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace DigitalTwin.Views
 {
-    // Switches the assigned interior light rig on or off as a group
     public sealed class InteriorLightsController : MonoBehaviour
     {
         [SerializeField] private GameObject _lightSwitch;

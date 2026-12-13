@@ -14,10 +14,25 @@ namespace DigitalTwin.UI
         [SerializeField] private TMP_Text _power;
 
         private ZoneProductionSnapshot _shown;
+        private bool? _referencesValid;
+
+        private bool ValidateReferences()
+        {
+            bool valid = ReferenceValidation.Required(this, _rate, nameof(_rate)) &
+                ReferenceValidation.Required(this, _sparkline, nameof(_sparkline)) &
+                ReferenceValidation.Required(this, _temperature, nameof(_temperature)) &
+                ReferenceValidation.Required(this, _vibration, nameof(_vibration)) &
+                ReferenceValidation.Required(this, _power, nameof(_power));
+            if (_counts == null || _counts.Length != 5)
+                return ReferenceValidation.Error(this, nameof(_counts), "must contain 5 labels");
+            for (int i = 0; i < _counts.Length; i++)
+                valid &= ReferenceValidation.Required(this, _counts[i], $"{nameof(_counts)}[{i}]");
+            return valid;
+        }
 
         public void Render(ZoneProductionSnapshot snapshot)
         {
-            if (snapshot == null || ReferenceEquals(_shown, snapshot))
+            if (!(_referencesValid ??= ValidateReferences()) || snapshot == null || ReferenceEquals(_shown, snapshot))
                 return;
 
             _shown = snapshot;

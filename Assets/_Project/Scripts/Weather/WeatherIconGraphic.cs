@@ -3,6 +3,7 @@ using UnityEngine.UI;
 
 namespace DigitalTwin.Weather
 {
+    // Draws the dashboard weather icon using UI geometry.
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class WeatherIconGraphic : MaskableGraphic
     {

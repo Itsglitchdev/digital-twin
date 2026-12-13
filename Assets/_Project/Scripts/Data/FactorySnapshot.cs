@@ -1,5 +1,6 @@
 namespace DigitalTwin.Data
 {
+    // Stores a set of factory occupancy, footfall, and sensor readings.
     public readonly struct FactorySnapshot
     {
         public int FootfallToday { get; }

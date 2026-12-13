@@ -14,6 +14,13 @@ namespace DigitalTwin.UI
         public Button Back => _back;
         public Button Home => _home;
 
+        internal bool ValidateReferences(UIPanelManager owner)
+        {
+            return ReferenceValidation.Required(owner, _cameraName, $"_cctvBar.{nameof(_cameraName)}") &
+                ReferenceValidation.Required(owner, _back, $"_cctvBar.{nameof(_back)}") &
+                ReferenceValidation.Required(owner, _home, $"_cctvBar.{nameof(_home)}");
+        }
+
         public void Render(CctvPointDefinition point, bool busy)
         {
             _cameraName.text = point.DisplayName;

@@ -9,6 +9,7 @@ using UnityEngine.InputSystem;
 
 namespace DigitalTwin.Views
 {
+    // Picks and highlights factory zones from pointer input.
     [DisallowMultipleComponent]
     public sealed class ZonePointer : MonoBehaviour
     {

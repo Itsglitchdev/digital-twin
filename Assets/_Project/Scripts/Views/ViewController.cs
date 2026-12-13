@@ -11,7 +11,7 @@ using UnityEngine.InputSystem;
 
 namespace DigitalTwin.Views
 {
-    // Coordinates transitions and reports the stable view to presentation code
+    // Coordinates view transitions and keeps the roof, lighting, and camera in sync.
     public sealed class ViewController : MonoBehaviour
     {
         [Serializable]
@@ -50,6 +50,8 @@ namespace DigitalTwin.Views
         private float _destinationFieldOfView;
         private float _progress;
         private bool _configured;
+        private Behaviour _zonePanel;
+        private Behaviour _cctvPanel;
 
         public event Action Changed
         {
@@ -70,7 +72,7 @@ namespace DigitalTwin.Views
 
             _stableView = ToPose(_viewByState[ViewState.Home]);
             _stableFieldOfView = _defaultFieldOfView = _viewCamera.FieldOfView;
-            ApplyStableView(_stableView);
+            ApplyView(_stableView, _stableFieldOfView);
         }
 
         public void RequestHome()
@@ -92,7 +94,8 @@ namespace DigitalTwin.Views
 
         public void RequestZone(ZoneDefinition zone, Transform factory)
         {
-            if (CurrentState != ViewState.Interior || IsTransitioning || zone == null || factory == null)
+            if (!_zonePanel || !_zonePanel.enabled || CurrentState != ViewState.Interior ||
+                IsTransitioning || zone == null || factory == null)
                 return;
 
             Pose local = zone.CameraPose;
@@ -100,8 +103,14 @@ namespace DigitalTwin.Views
             BeginTransition(ViewState.Zone, (world, true), zone);
         }
 
-        public bool CanSelectCctv => _configured && isActiveAndEnabled && !IsTransitioning &&
+        public bool CanSelectCctv => _cctvPanel && _cctvPanel.enabled && _configured && isActiveAndEnabled && !IsTransitioning &&
             (CurrentState == ViewState.Interior || CurrentState == ViewState.Zone);
+
+        internal void SetDestinationPanels(Behaviour zonePanel, Behaviour cctvPanel)
+        {
+            _zonePanel = zonePanel;
+            _cctvPanel = cctvPanel;
+        }
 
         public bool TryRequestCctv(CctvPointDefinition point)
         {
@@ -119,13 +128,22 @@ namespace DigitalTwin.Views
         {
             if (!_configured || !isActiveAndEnabled)
                 return false;
-            if (!_states.TryBeginTransition(target))
-                return false;
 
-            // A transition listener can disable this component and cancel the request.
-            if (!_states.IsTransitioning)
+            try
+            {
+                return _states.TryBeginTransition(target, () => InitializeTransition(destination, zone, cctv));
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error, this);
+                RestoreStableView();
                 return false;
+            }
+        }
 
+        private void InitializeTransition((Pose Camera, bool RoofRaised) destination, ZoneDefinition zone,
+            CctvPointDefinition cctv)
+        {
             _from = _stableView;
             _to = destination;
             _destinationZone = zone;
@@ -138,7 +156,6 @@ namespace DigitalTwin.Views
                 _roof.BeginSampling();
                 SampleRoof();
             }
-            return true;
         }
 
         private void Update()
@@ -150,32 +167,73 @@ namespace DigitalTwin.Views
             if (!_states.IsTransitioning)
                 return;
 
-            _progress = Mathf.Min(1f, _progress + Time.unscaledDeltaTime / _transitionSeconds);
-            if (_from.RoofRaised != _to.RoofRaised)
-                SampleRoof();
-
-            _viewCamera.Blend(_from.Camera, _to.Camera, _progress, _destinationFieldOfView, _stableFieldOfView);
-            if (_progress >= 1f)
+            try
             {
-                _stableView = _to;
-                _stableFieldOfView = _destinationFieldOfView;
-                CurrentZone = _destinationZone;
-                _destinationZone = null;
-                CurrentCctv = _destinationCctv;
-                _destinationCctv = null;
-                ApplyStableView(_stableView);
+                _progress = Mathf.Min(1f, _progress + Time.unscaledDeltaTime / _transitionSeconds);
+                if (_from.RoofRaised != _to.RoofRaised)
+                    SampleRoof();
+
+                _viewCamera.Blend(_from.Camera, _to.Camera, _progress, _destinationFieldOfView, _stableFieldOfView);
+                if (_progress >= 1f)
+                    FinishTransition();
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error, this);
+                RestoreStableView();
+            }
+        }
+
+        private void FinishTransition()
+        {
+            ApplyView(_to, _destinationFieldOfView);
+            var previousZone = CurrentZone;
+            var previousCctv = CurrentCctv;
+            CurrentZone = _destinationZone;
+            CurrentCctv = _destinationCctv;
+            try
+            {
                 _states.CompleteTransition();
             }
+            catch
+            {
+                CurrentZone = previousZone;
+                CurrentCctv = previousCctv;
+                throw;
+            }
+
+            _stableView = _to;
+            _stableFieldOfView = _destinationFieldOfView;
+            _destinationZone = null;
+            _destinationCctv = null;
         }
 
         private void OnDisable()
         {
             if (_states.IsTransitioning)
+                RestoreStableView();
+        }
+
+        private void RestoreStableView()
+        {
+            _destinationZone = null;
+            _destinationCctv = null;
+            TryRestore(() => _roof.Snap(_stableView.RoofRaised));
+            TryRestore(() => _viewCamera.Snap(_stableView.Camera));
+            TryRestore(() => _viewCamera.FieldOfView = _stableFieldOfView);
+            TryRestore(() => _interiorLights.SetLit(_stableView.RoofRaised));
+            TryRestore(() => _states.CancelTransition());
+        }
+
+        private void TryRestore(Action restore)
+        {
+            try
             {
-                _destinationZone = null;
-                _destinationCctv = null;
-                ApplyStableView(_stableView);
-                _states.CancelTransition();
+                restore();
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error, this);
             }
         }
 
@@ -217,11 +275,11 @@ namespace DigitalTwin.Views
             _roof.Sample(_to.RoofRaised ? _progress : 1f - _progress);
         }
 
-        private void ApplyStableView((Pose Camera, bool RoofRaised) view)
+        private void ApplyView((Pose Camera, bool RoofRaised) view, float fieldOfView)
         {
             _roof.Snap(view.RoofRaised);
             _viewCamera.Snap(view.Camera);
-            _viewCamera.FieldOfView = _stableFieldOfView;
+            _viewCamera.FieldOfView = fieldOfView;
             _interiorLights.SetLit(view.RoofRaised);
         }
 

@@ -26,6 +26,20 @@ namespace DigitalTwin.UI
             _footfall != null && _occupancy != null && _occupancyStatus != null &&
             _occupancyFill != null && _temperature != null && _humidity != null && _carbonDioxide != null;
 
+        internal bool ValidateReferences(UIPanelManager owner, string panel)
+        {
+            if (IsConfigured)
+                return true;
+
+            return ReferenceValidation.Required(owner, _footfall, $"{panel}.{nameof(_footfall)}") &
+                ReferenceValidation.Required(owner, _occupancy, $"{panel}.{nameof(_occupancy)}") &
+                ReferenceValidation.Required(owner, _occupancyStatus, $"{panel}.{nameof(_occupancyStatus)}") &
+                ReferenceValidation.Required(owner, _occupancyFill, $"{panel}.{nameof(_occupancyFill)}") &
+                ReferenceValidation.Required(owner, _temperature, $"{panel}.{nameof(_temperature)}") &
+                ReferenceValidation.Required(owner, _humidity, $"{panel}.{nameof(_humidity)}") &
+                ReferenceValidation.Required(owner, _carbonDioxide, $"{panel}.{nameof(_carbonDioxide)}");
+        }
+
         public void Render(FactorySnapshot snapshot)
         {
             _footfall.text = snapshot.FootfallToday.ToString("N0");

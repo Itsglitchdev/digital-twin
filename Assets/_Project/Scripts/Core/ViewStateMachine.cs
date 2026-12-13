@@ -1,10 +1,13 @@
 using System;
+using System.Runtime.ExceptionServices;
 
 namespace DigitalTwin.Core
 {
-    // Tracks the current view and allows one transition at a time
+    // Tracks the stable view and allows one transition at a time.
     public sealed class ViewStateMachine
     {
+        private int _notificationDepth;
+
         public event Action Changed;
 
         public ViewState CurrentState { get; private set; } = ViewState.Home;
@@ -15,12 +18,27 @@ namespace DigitalTwin.Core
 
         public bool TryBeginTransition(ViewState target)
         {
-            if (IsTransitioning || target == CurrentState || !Enum.IsDefined(typeof(ViewState), target))
+            try
+            {
+                return TryBeginTransition(target, null);
+            }
+            catch
+            {
+                PendingState = null;
+                throw;
+            }
+        }
+
+        internal bool TryBeginTransition(ViewState target, Action initialize)
+        {
+            if (_notificationDepth != 0 || IsTransitioning || target == CurrentState ||
+                !Enum.IsDefined(typeof(ViewState), target))
                 return false;
 
             PendingState = target;
-            Changed?.Invoke();
-            return true;
+            initialize?.Invoke();
+            NotifyChanged();
+            return IsTransitioning;
         }
 
         public bool CompleteTransition()
@@ -28,9 +46,20 @@ namespace DigitalTwin.Core
             if (!PendingState.HasValue)
                 return false;
 
-            CurrentState = PendingState.Value;
+            ViewState previous = CurrentState;
+            ViewState destination = PendingState.Value;
+            CurrentState = destination;
             PendingState = null;
-            Changed?.Invoke();
+            try
+            {
+                NotifyChanged();
+            }
+            catch
+            {
+                CurrentState = previous;
+                PendingState = destination;
+                throw;
+            }
             return true;
         }
 
@@ -40,8 +69,38 @@ namespace DigitalTwin.Core
                 return false;
 
             PendingState = null;
-            Changed?.Invoke();
+            NotifyChanged();
             return true;
+        }
+
+        private void NotifyChanged()
+        {
+            var handlers = Changed;
+            if (handlers == null)
+                return;
+
+            _notificationDepth++;
+            try
+            {
+                Exception firstError = null;
+                foreach (Action handler in handlers.GetInvocationList())
+                {
+                    try
+                    {
+                        handler();
+                    }
+                    catch (Exception error)
+                    {
+                        firstError ??= error;
+                    }
+                }
+                if (firstError != null)
+                    ExceptionDispatchInfo.Capture(firstError).Throw();
+            }
+            finally
+            {
+                _notificationDepth--;
+            }
         }
     }
 }

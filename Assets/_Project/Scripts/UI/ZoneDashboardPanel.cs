@@ -34,6 +34,22 @@ namespace DigitalTwin.UI
         private int _lastHour = -1;
         private double _nextRefresh;
 
+        internal bool ValidateReferences()
+        {
+            return ReferenceValidation.Required(this, _zoneName, nameof(_zoneName)) &
+                ReferenceValidation.Required(this, _occupancy, nameof(_occupancy)) &
+                ReferenceValidation.Required(this, _occupancyPercent, nameof(_occupancyPercent)) &
+                ReferenceValidation.Required(this, _occupancySlider, nameof(_occupancySlider)) &
+                ReferenceValidation.Required(this, _occupancyFill, nameof(_occupancyFill)) &
+                ReferenceValidation.Required(this, _peakHours, nameof(_peakHours)) &
+                ReferenceValidation.Required(this, _currentHour, nameof(_currentHour)) &
+                ReferenceValidation.Required(this, _graph, nameof(_graph)) &
+                ReferenceValidation.Required(this, _back, nameof(_back)) &
+                ReferenceValidation.Required(this, _home, nameof(_home)) &
+                ReferenceValidation.Required(this, _transitionStatus, nameof(_transitionStatus)) &
+                ReferenceValidation.Required(this, _production, nameof(_production));
+        }
+
         public void Present(ZoneDefinition zone, IFactoryDataProvider provider, ViewController views, bool busy)
         {
             if (_zone != zone || !gameObject.activeSelf)

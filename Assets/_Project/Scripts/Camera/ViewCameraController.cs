@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace DigitalTwin.Camera
 {
-    // Moves the scene camera between authored position and rotation markers
+    // Moves the scene camera between authored poses.
     public sealed class ViewCameraController : MonoBehaviour
     {
         [SerializeField] private UnityEngine.Camera _camera;
@@ -10,14 +10,14 @@ namespace DigitalTwin.Camera
         internal bool HasCamera => _camera != null;
         internal float FieldOfView { get => _camera.fieldOfView; set => _camera.fieldOfView = value; }
 
-        // Checks that the marker stays independent of the moving camera
+        // Checks that a pose marker is independent of the moving camera.
         public bool CanUsePose(Transform pose)
         {
             return _camera != null && pose != null && pose != _camera.transform &&
                 !pose.IsChildOf(_camera.transform);
         }
 
-        // Interpolates position and rotation using a smooth start and finish
+        //Interpolates the camera pose and optional field of view with eased progress.
         public void Blend(Pose from, Pose to, float progress, float? targetFieldOfView = null, float fromFieldOfView = 0f)
         {
             float eased = Mathf.SmoothStep(0f, 1f, progress);
@@ -28,7 +28,7 @@ namespace DigitalTwin.Camera
                 FieldOfView = Mathf.Lerp(fromFieldOfView, targetFieldOfView.Value, eased);
         }
 
-        // Places the camera exactly at the given marker
+        // Sets the camera to the exact pose.
         public void Snap(Pose pose)
         {
             _camera.transform.SetPositionAndRotation(pose.position, pose.rotation);

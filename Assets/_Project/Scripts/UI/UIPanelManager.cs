@@ -7,6 +7,7 @@ using UnityEngine.UI;
 
 namespace DigitalTwin.UI
 {
+    // Wires navigation controls and refreshes the dashboard for the current view.
     public sealed class UIPanelManager : MonoBehaviour
     {
         [SerializeField] private ViewController _viewController;
@@ -24,22 +25,27 @@ namespace DigitalTwin.UI
         private IFactoryDataProvider _provider;
         private FactoryDashboardPanel _visiblePanel;
         private double _nextRefreshTime;
+        private bool _zoneReady;
+        private bool _cctvReady;
 
         private void OnEnable()
         {
-            if (_viewController == null || !HasWiredPanels() ||
-                _factoryDataSource is not IFactoryDataProvider provider)
+            if (!HasWiredPanels())
             {
-                Debug.LogError("Assign the View Controller, both dashboard panels, their buttons, transition status, and an IFactoryDataProvider component.", this);
                 enabled = false;
                 return;
             }
 
-            _provider = provider;
+            _zoneReady = ReferenceValidation.Required(this, _zonePanel, nameof(_zonePanel)) &&
+                _zonePanel.ValidateReferences();
+            _cctvReady = ReferenceValidation.Required(this, _cctvBar, nameof(_cctvBar)) &&
+                _cctvBar.ValidateReferences(this);
+            _viewController.SetDestinationPanels(_zoneReady ? _zonePanel : null, _cctvReady ? _cctvBar : null);
+            _provider = (IFactoryDataProvider)_factoryDataSource;
             _viewController.Changed += RefreshView;
             _liftRoofButton.onClick.AddListener(_viewController.RequestInterior);
             _homeButton.onClick.AddListener(_viewController.RequestHome);
-            if (_cctvBar)
+            if (_cctvReady)
             {
                 _cctvBar.Back.onClick.AddListener(_viewController.RequestInterior);
                 _cctvBar.Home.onClick.AddListener(_viewController.RequestHome);
@@ -52,13 +58,17 @@ namespace DigitalTwin.UI
             if (_provider == null)
                 return;
 
+            if (_viewController)
+                _viewController.SetDestinationPanels(null, null);
             _viewController.Changed -= RefreshView;
             _liftRoofButton.onClick.RemoveListener(_viewController.RequestInterior);
             _homeButton.onClick.RemoveListener(_viewController.RequestHome);
-            if (_cctvBar)
+            if (_cctvReady && _cctvBar)
             {
-                _cctvBar.Back.onClick.RemoveListener(_viewController.RequestInterior);
-                _cctvBar.Home.onClick.RemoveListener(_viewController.RequestHome);
+                if (_cctvBar.Back)
+                    _cctvBar.Back.onClick.RemoveListener(_viewController.RequestInterior);
+                if (_cctvBar.Home)
+                    _cctvBar.Home.onClick.RemoveListener(_viewController.RequestHome);
             }
             if (_zonePanel)
                 _zonePanel.Close();
@@ -74,9 +84,18 @@ namespace DigitalTwin.UI
 
         private bool HasWiredPanels()
         {
-            return _overviewPanel != null && _overviewPanel.IsConfigured &&
-                _interiorPanel != null && _interiorPanel.IsConfigured &&
-                _liftRoofButton != null && _homeButton != null && _transitionStatus != null;
+            bool valid = ReferenceValidation.Required(this, _viewController, nameof(_viewController)) &
+                ReferenceValidation.Required(this, _liftRoofButton, nameof(_liftRoofButton)) &
+                ReferenceValidation.Required(this, _homeButton, nameof(_homeButton)) &
+                ReferenceValidation.Required(this, _transitionStatus, nameof(_transitionStatus)) &
+                (ReferenceValidation.Required(this, _overviewPanel, nameof(_overviewPanel)) &&
+                    _overviewPanel.ValidateReferences(this, nameof(_overviewPanel))) &
+                (ReferenceValidation.Required(this, _interiorPanel, nameof(_interiorPanel)) &&
+                    _interiorPanel.ValidateReferences(this, nameof(_interiorPanel))) &
+                ReferenceValidation.Required(this, _factoryDataSource, nameof(_factoryDataSource));
+            if (_factoryDataSource && _factoryDataSource is not IFactoryDataProvider)
+                valid = ReferenceValidation.Error(this, nameof(_factoryDataSource), "must implement IFactoryDataProvider");
+            return valid;
         }
 
         private void RefreshView()
@@ -94,7 +113,7 @@ namespace DigitalTwin.UI
             _interiorPanel.gameObject.SetActive(_visiblePanel == _interiorPanel);
             _liftRoofButton.interactable = !busy;
             _homeButton.interactable = !busy;
-            bool showZone = _zonePanel && state == ViewState.Zone && _viewController.CurrentZone != null;
+            bool showZone = _zoneReady && _zonePanel && state == ViewState.Zone && _viewController.CurrentZone != null;
             if (_zonePanel)
             {
                 if (showZone)
@@ -102,7 +121,7 @@ namespace DigitalTwin.UI
                 else
                     _zonePanel.Close();
             }
-            bool showCctv = _cctvBar && state == ViewState.Cctv && _viewController.CurrentCctv != null;
+            bool showCctv = _cctvReady && _cctvBar && state == ViewState.Cctv && _viewController.CurrentCctv != null;
             if (_cctvBar)
             {
                 _cctvBar.gameObject.SetActive(showCctv);

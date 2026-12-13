@@ -7,6 +7,7 @@ using UnityEngine.Networking;
 
 namespace DigitalTwin.Weather
 {
+    // Fetches and validates current conditions from Open-Meteo.
     public sealed class OpenMeteoWeatherProvider : IWeatherProvider
     {
         private const int TimeoutSeconds = 10;

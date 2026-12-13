@@ -1,4 +1,5 @@
 using System.Globalization;
+using DigitalTwin.UI;
 using TMPro;
 using UnityEngine;
 
@@ -14,15 +15,33 @@ namespace DigitalTwin.Weather
         [SerializeField] private TMP_Text _condition;
         [SerializeField] private TMP_Text _status;
 
+        private WeatherService _subscribedService;
+
         private void OnEnable()
         {
-            _service.Changed += Render;
-            Render(_service.Current);
+            bool valid = ReferenceValidation.Required(this, _service, nameof(_service)) &
+                ReferenceValidation.Required(this, _icon, nameof(_icon)) &
+                ReferenceValidation.Required(this, _place, nameof(_place)) &
+                ReferenceValidation.Required(this, _temperature, nameof(_temperature)) &
+                ReferenceValidation.Required(this, _humidity, nameof(_humidity)) &
+                ReferenceValidation.Required(this, _condition, nameof(_condition)) &
+                ReferenceValidation.Required(this, _status, nameof(_status));
+            if (!valid)
+            {
+                enabled = false;
+                return;
+            }
+
+            _subscribedService = _service;
+            _subscribedService.Changed += Render;
+            Render(_subscribedService.Current);
         }
 
         private void OnDisable()
         {
-            _service.Changed -= Render;
+            if (_subscribedService != null)
+                _subscribedService.Changed -= Render;
+            _subscribedService = null;
         }
 
         private void Render(WeatherSnapshot snapshot)

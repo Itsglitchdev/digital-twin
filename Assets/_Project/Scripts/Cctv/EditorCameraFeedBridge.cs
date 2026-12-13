@@ -1,4 +1,6 @@
+#if UNITY_EDITOR
 using UnityEngine;
+#endif
 
 namespace DigitalTwin.Cctv
 {
@@ -6,7 +8,9 @@ namespace DigitalTwin.Cctv
     {
         public void NotifyClick(CctvPointDefinition point)
         {
+#if UNITY_EDITOR
             Debug.Log($"{CameraFeedBridge.EventName} {CameraFeedBridge.Serialize(point)}");
+#endif
         }
     }
 }

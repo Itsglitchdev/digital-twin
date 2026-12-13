@@ -3,7 +3,6 @@ using UnityEngine.Playables;
 
 namespace DigitalTwin.Views
 {
-    // Samples the roof Timeline and applies exact poses when it stops
     public sealed class RoofController : MonoBehaviour
     {
         [SerializeField] private PlayableDirector _director;
@@ -27,8 +26,6 @@ namespace DigitalTwin.Views
                     return null;
             return "Director Animation track must bind to the Roof Animator";
         }
-
-        public bool IsConfigured => ConfigurationError() == null;
 
         public void BeginSampling()
         {

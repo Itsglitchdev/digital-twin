@@ -4,17 +4,17 @@ using UnityEngine;
 
 namespace DigitalTwin.Cctv
 {
+    // Stores the pitch and yaw of an authored CCTV pose.
     [Serializable]
     public struct ZoneCameraAngle
     {
         [SerializeField, Range(-90f, 90f)] private float _pitch;
         [SerializeField, Range(-180f, 180f)] private float _yaw;
 
-        public float Pitch => _pitch;
-        public float Yaw => _yaw;
         public Quaternion Rotation => Quaternion.Euler(_pitch, _yaw, 0f);
     }
 
+    // Defines the identity, zone, pose, and field of view of a CCTV camera.
     [CreateAssetMenu(menuName = "Digital Twin/CCTV Point")]
     public sealed class CctvPointDefinition : ScriptableObject
     {
@@ -28,7 +28,6 @@ namespace DigitalTwin.Cctv
         public string Id => _id;
         public string DisplayName => _displayName;
         public Vector3 WorldPosition => _worldPosition;
-        public ZoneCameraAngle Angle => _angle;
         public float FieldOfView => _fieldOfView;
         public ZoneDefinition Zone => _zone;
         public Pose CameraPose => new Pose(_worldPosition, _angle.Rotation);

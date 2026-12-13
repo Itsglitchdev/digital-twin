@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace DigitalTwin.Data
 {
+    // Exposes the simulated factory provider as an Inspector-assigned component.
     [DisallowMultipleComponent]
     public sealed class DemoFactoryDataSource : MonoBehaviour, IFactoryDataProvider
     {

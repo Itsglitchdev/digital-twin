@@ -4,7 +4,7 @@ using System.Diagnostics;
 
 namespace DigitalTwin.Data
 {
-    // Supplies simulated readings that change every three seconds
+    // Generates simulated readings for the factory and its zones.
     public sealed class DummyDataProvider : IFactoryDataProvider
     {
         private const double UpdateIntervalSeconds = 3d;
